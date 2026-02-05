@@ -115,6 +115,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <p className="text-xs text-muted-foreground text-center">
             جميع البيانات محفوظة محلياً
           </p>
+          <p className="text-xs text-muted-foreground text-center">
+            BY @ MOHAMED NASHAT
+          </p>
         </div>
       </aside>
 

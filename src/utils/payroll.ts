@@ -3,7 +3,11 @@ import { AttendanceRecord, Employee, MonthlyReport } from '@/types';
 const NORMAL_WORKDAY_HOURS = 8;
 const MEAL_THRESHOLD_HOURS = 10;
 
-export function calculateWorkedHours(checkIn: string, checkOut: string): number {
+export function calculateWorkedHours(checkIn: string, checkOut: string | undefined): number {
+  if (!checkIn || !checkOut) {
+    return 0;
+  }
+  
   const [inHours, inMinutes] = checkIn.split(':').map(Number);
   const [outHours, outMinutes] = checkOut.split(':').map(Number);
   
@@ -20,23 +24,33 @@ export function calculateOvertimeAndMeals(workedHours: number): { overtime: numb
   }
 
   const extraHours = workedHours - NORMAL_WORKDAY_HOURS;
-
-  // 9 hours = 1 overtime hour
-  if (extraHours === 1) {
-    return { overtime: 1, meals: 0 };
+  
+  // Any time > 8 hours counts as overtime
+  // Fractional hours are rounded UP for overtime calculation
+  // But meal threshold is still at 10 hours (2 extra hours)
+  
+  // If extraHours < 2 (i.e., workedHours < 10), it's overtime
+  // Any fractional hour > 0 counts as at least 1 overtime hour (rounded up)
+  // But cap at 1 until we hit 10 hours (meal threshold)
+  if (extraHours < 2) {
+    // Any time > 8 hours counts as at least 1 overtime hour
+    const overtime = extraHours > 0 ? 1 : 0;
+    return { overtime, meals: 0 };
   }
 
-  // 10 hours = 1 meal (no overtime)
+  // If extraHours >= 2 (i.e., workedHours >= 10), it's a meal (no overtime)
+  // For exactly 10 hours, it's 1 meal
   if (extraHours === 2) {
     return { overtime: 0, meals: 1 };
   }
 
-  // More than 10 hours
-  // Every extra 2 hours after 10 = 1 meal
-  // Remaining 1 hour = overtime
+  // More than 10 hours (extraHours > 2)
+  // Every 2 hours after 10 = 1 meal
+  // Remaining 1 hour = overtime (rounded up)
   const hoursAfterTen = workedHours - MEAL_THRESHOLD_HOURS;
-  const additionalMeals = Math.floor(hoursAfterTen / 2);
-  const remainingOvertimeHours = hoursAfterTen % 2;
+  const roundedHoursAfterTen = Math.ceil(hoursAfterTen);
+  const additionalMeals = Math.floor(roundedHoursAfterTen / 2);
+  const remainingOvertimeHours = roundedHoursAfterTen % 2;
 
   return {
     overtime: remainingOvertimeHours,
@@ -62,7 +76,7 @@ export function calculateMonthlyReport(
   let totalMeals = 0;
 
   monthRecords.forEach((record) => {
-    if (record.status === 'present') {
+    if (record.status === 'present' && record.checkIn && record.checkOut) {
       workingDays++;
       const workedHours = calculateWorkedHours(record.checkIn, record.checkOut);
       const { overtime, meals } = calculateOvertimeAndMeals(workedHours);

@@ -13,7 +13,7 @@ export interface AttendanceRecord {
   employeeId: string;
   date: string;
   checkIn: string;
-  checkOut: string;
+  checkOut?: string;
   status: 'present' | 'absent' | 'vacation';
   notes?: string;
 }

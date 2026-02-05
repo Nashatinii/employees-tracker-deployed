@@ -259,10 +259,10 @@ export default function EmployeeReport() {
               <tbody>
                 <AnimatePresence>
                   {attendance.map((record, index) => {
-                    const workedHours = record.status === 'present' 
+                    const workedHours = record.status === 'present' && record.checkIn && record.checkOut
                       ? calculateWorkedHours(record.checkIn, record.checkOut)
                       : 0;
-                    const { overtime, meals } = record.status === 'present'
+                    const { overtime, meals } = record.status === 'present' && record.checkIn && record.checkOut
                       ? calculateOvertimeAndMeals(workedHours)
                       : { overtime: 0, meals: 0 };
                     
