@@ -58,6 +58,7 @@ export default function Dashboard() {
       >
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-foreground">لوحة التحكم</h1>
+          <strong>nashataaaaaaaaaaaaaaaaaaaaaaaaa</strong>
           <p className="text-muted-foreground mt-1">{getMonthName(currentMonth)}</p>
         </div>
         <div className="flex gap-3">
